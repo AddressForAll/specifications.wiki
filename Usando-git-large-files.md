@@ -1,3 +1,5 @@
+Repositórios de preservação digital, para arquivos com até 100 Mb.
+
 Resumo em comandos:
 
 1. `git lfs install`
