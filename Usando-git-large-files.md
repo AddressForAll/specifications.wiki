@@ -1,4 +1,4 @@
-Repositórios de preservação digital, para arquivos com até 100 Mb.
+Repositórios de preservação digital, para arquivos com [até 1Gb](https://help.github.com/en/github/managing-large-files/what-is-my-disk-quota), somando todos uma máximo de 100 Gb.
 
 Resumo em comandos:
 
