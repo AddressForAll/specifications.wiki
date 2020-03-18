@@ -95,7 +95,7 @@ No exemplo ilustrado houve erro com o campo `IDEND` que não é inteiro mas hexa
 ### Ingestão filtrada
 Mesmo arquivos CSV grandes ainda cabem com  folga no disco do servidor, de modo que podemos descomprimir o arquivo e aproveitar o fato de que a tabela final ocupará menos espaço que o CSV original. Na prática pode-se conferir com o comando `df -h`  se o CSV não acrescenou mais do que 1% a 5%, e se pelo "Use%" não passou dos 80%.
 
-NOTA. Para arquivos *gigantes*, precisamos recorrer (muito raramente) ao comando `gawk-csv` para filtar em pipe com o `gzip`. Até 2020 o PostreSQL [**não ** oferecia execussão em pipe para `FOREIGN TABLE`](https://stackoverflow.com/a/51803481/287948): deve-se editar o CREATE TABLE do COPY e gerar com mesmo métodologia que "Ingestão As-Is" descrita na seção anterior.
+NOTA. Para arquivos *gigantes*, precisamos recorrer (muito raramente) ao comando `gawk-csv` para filtar em pipe com o `gzip`. Até 2020 o PostreSQL [**não** oferecia execussão em pipe para `FOREIGN TABLE`](https://stackoverflow.com/a/51803481/287948): deve-se editar o CREATE TABLE do COPY e gerar com mesmo métodologia que "Ingestão As-Is" descrita na seção anterior.
 
 No exemplo ilustrado o arquivo `endereco_bh.sql`  gerado para esta estratégia iniciaria pela cláusula SQL `CREATE FOREIGN TABLE ingest.endereco_bh`. É preciso então acrescentar no final do mesmo arquivo SQL a cláusula de `CREATE MATERIALIZED VIEW`, **com todas as transformações desejadas**  e então executar e esperar:
 
