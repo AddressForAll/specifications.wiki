@@ -1,7 +1,7 @@
 A metodologia AddressForAll **é caixa-preta e independente**, usuários possuem acesso apenas às APIs e metodologias abertas de ingestão. Estas últimas são baseadas nas diretivas do projeto [OSM-Stable Brasil](https://github.com/OSMBrasil/stable), que adota as seguintes convenções:
 
-* Ecossistema PostgreSQL/PostGIS/PostgREST
-* **Dados espaciais abertos** e padrões OSM e OSM-Stable.
+* Ecossistema PostgreSQL/PostGIS/PostgREST. PS: [shp2pgsql](https://postgis.net/docs/using_postgis_dbmanagement.html#shp2pgsql_usage) faz parte do PostGIS.
+* Metodologias e padrões básicos do OSM e do projeto OSM-Stable.
 * Ferramentas externas de gestão e preservação de **dados abertos**, https://FrictionLessData.io/software/
 
 PS: os nomes de base de dados AddressForAll seguem padrão similar (numeração 0, 1, 2) aos [nomes de base no OSM-Stable](http://addressforall.org/osms/Conventions/#nomes-de-banco-de-dados). A base `afa0_lake`  é o [_Data Lake_](https://en.wikipedia.org/wiki/Data_lake) da  tecnologia AddressForAll.
@@ -27,6 +27,8 @@ As prefeituras da maior parte das capitais e grandes cidades brasileiras já ofe
 * Ruas e demais vias fornecidas shape file no download do site do mapa de BH.
 * Arquivo `ENDERECOS.CSV` fornecido em separado.
 * [XML WFS dos polígonos de bairro](http://bhmap.pbh.gov.br/v2/api/wfs?SERVICE=WFS&VERSION=1.0.0&REQUEST=GetFeature&TYPENAME=ide_bhgeo:BAIRRO&SRSNAME=EPSG:31983).
+
+O último é o único que tem a dica de [SRID](https://postgis.net/docs/ST_SRID.html) para as demaias geometrias, SRID=[EPSG:31983](https://epsg.io/31983). Como não há 100% de garantia de correspondência, confirma-se por `SELECT * from SPATIAL_REF_SYS where srid=31983`.
 
 ## Ingestão de CSV oficial
 
@@ -144,7 +146,7 @@ CREATE MATERIALIZED VIEW mvw_endereco_bh AS
   SELECT "ID_LOGRADOURO" AS street_id,       "SIGLA_TIPO_LOGRADOURO" AS street_prefix, 
          "NOME_LOGRADOURO" AS street_name,   "NUMERO_IMOVEL"::integer AS house_number,
          "NOME_BAIRRO_POPULAR" AS bairro,    "CEP" AS cep,
-	 ST_GeomFromText("GEOMETRIA",4326) AS geom_pt
+	 ST_GeomFromText("GEOMETRIA",31983) AS geom_pt -- ou usar ST_transform(geom_pt,4326)
   FROM ingest.endereco_bh
 ; -- expected 735894 rows, as `wc -l file`
 
@@ -152,7 +154,21 @@ CREATE VIEW vw01counts_endereco_bh AS
   SELECT street_prefix, count(*) n, count(cep) n_cep, count(house_number) n_house_number  
   FROM mvw_endereco_bh 
   group by 1 
-  order by 2 desc;
+  order by 2 desc
+;
+CREATE VIEW vw02ghs_endereco_bh AS
+  SELECT *,
+         (100.0*n_cep/n)::NUMERIC(3,1)::text ||'%'      AS n_cep_perc,
+         (100.0*n_dist_cep/n)::NUMERIC(3,2)::text ||'%' AS n_distcep_perc
+  FROM (
+    SELECT st_geohash(ST_Transform(geom_pt,4326),4) ghs_prefix, 
+           count(*) n, 
+           count(cep) n_cep,
+           count(DISTINCT cep) n_dist_cep 
+    FROM mvw_endereco_bh 
+    group by 1 
+    order by 2 desc
+  ) t;
 ```
 
 Resultado de `vw01counts_endereco_bh`, baseado em arquivo `ENDERECO.csv` original de 2020-03-16:
@@ -176,4 +192,13 @@ RUA           | 642169 | 638148 |         642169
  TRI           |      4 |      0 |              4
  ELP           |      2 |      0 |              2
  ACS           |      1 |      0 |              1
+
+Para um relatório `vw02ghs_endereco_bh ` é baseado nas quadrículas de Geohash, 
+
+ghs_prefix |   n    | n_cep  | n_dist_cep | n_cep_perc | n_distcep_perc
+-----------|--------|--------|------------|------------|----------------
+7h2w       | 328260 | 322644 |       6794 | 98.3%      | 2.07%
+ 7h2y       | 171415 | 169021 |       3557 | 98.6%      | 2.08%
+ 7h2x       | 129362 | 127632 |       2515 | 98.7%      | 1.94%
+ 7h2z       | 106857 | 103083 |       2217 | 96.5%      | 2.07%
 
