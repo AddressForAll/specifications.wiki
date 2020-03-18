@@ -156,8 +156,12 @@ CREATE VIEW vw01counts_endereco_bh AS
   group by 1 
   order by 2 desc
 ;
-CREATE VIEW vw02ghs_endereco_bh AS
-  SELECT *,
+CREATE or replace FUNCTION endereco_bh_CntGeohash(p_digits integer DEFAULT 4)
+RETURNS TABLE (
+  ghs_prefix text, n int, n_cep int, n_dist_cep int, 
+  n_dist_street int, n_cep_perc text, n_distcep_perc text, n_dist_street_perc text
+) AS $f$
+  SELECT ghs_prefix, n::int,n_cep::int, n_dist_cep::int, n_dist_street::int,
          (100.0*n_cep/n)::NUMERIC(5,1)::text ||'%'      AS n_cep_perc,
          (100.0*n_dist_cep/ntotdist_cep)::NUMERIC(5,2)::text ||'%' AS n_distcep_perc,
          (100.0*n_dist_street/ntotdist_strt)::NUMERIC(5,2)::text ||'%' AS n_dist_street_perc
@@ -175,7 +179,9 @@ CREATE VIEW vw02ghs_endereco_bh AS
 	) t0
     group by 1,2,3
     order by 2 desc
-  ) t1;
+  ) t1
+  $f$ LANGUAGE SQL IMMUTABLE
+;
 ```
 
 Resultado de `vw01counts_endereco_bh`, baseado em arquivo `ENDERECO.csv` original de 2020-03-16:
@@ -200,12 +206,38 @@ RUA           | 642169 | 638148 |         642169
  ELP           |      2 |      0 |              2
  ACS           |      1 |      0 |              1
 
-Para um relatório `vw02ghs_endereco_bh ` é baseado nas quadrículas de Geohash, 
+O `endereco_bh_CntGeohash(digitos)` é baseado nas quadrículas de Geohash, com 4 depois com 5 dígitos:
 
-ghs_prefix |   n    | n_cep  | n_dist_cep | n_cep_perc | n_distcep_perc
------------|--------|--------|------------|------------|----------------
-7h2w       | 328260 | 322644 |       6794 | 98.3%      | 2.07%
- 7h2y       | 171415 | 169021 |       3557 | 98.6%      | 2.08%
- 7h2x       | 129362 | 127632 |       2515 | 98.7%      | 1.94%
- 7h2z       | 106857 | 103083 |       2217 | 96.5%      | 2.07%
+ghs_prefix |   n    | n_cep  | n_dist_cep | n_dist_street | n_Cep_perc | n_distCep_perc | n_dist_street_perc
+-----------|--------|--------|------------|---------------|------------|----------------|--------------------
+7h2w       | 328260 | 322644 |       6794 |          6776 | 98.3%      | 46.18%         | 46.21%
+ 7h2x       | 129362 | 127632 |       2515 |          2545 | 98.7%      | 17.09%         | 17.36%
+ 7h2y       | 171415 | 169021 |       3557 |          3195 | 98.6%      | 24.18%         | 21.79%
+ 7h2z       | 106857 | 103083 |       2217 |          2470 | 96.5%      | 15.07%         | 16.85%
 
+
+ghs_prefix |   n    | n_cep  | n_dist_cep | n_dist_street | n_Cep_perc | n_distCep_perc | n_dist_street_perc
+-----------|--------|--------|------------|---------------|------------|----------------|--------------------
+7h2wj      |  9088 |  8948 |        256 |           259 | 98.5%      | 1.74%          | 1.77%
+ 7h2wm      | 18245 | 18132 |        342 |           355 | 99.4%      | 2.32%          | 2.42%
+ 7h2wn      | 28851 | 28490 |        691 |           738 | 98.7%      | 4.70%          | 5.03%
+ 7h2wp      |  2758 |  2459 |         65 |            84 | 89.2%      | 0.44%          | 0.57%
+ 7h2wq      | 45336 | 44562 |        868 |           920 | 98.3%      | 5.90%          | 6.27%
+ 7h2wr      | 30756 | 30277 |        853 |           840 | 98.4%      | 5.80%          | 5.73%
+ 7h2ww      | 45484 | 44324 |        987 |          1065 | 97.4%      | 6.71%          | 7.26%
+ 7h2wx      | 60949 | 60010 |       1428 |          1211 | 98.5%      | 9.71%          | 8.26%
+ 7h2wy      | 41215 | 41091 |        807 |           752 | 99.7%      | 5.49%          | 5.13%
+ 7h2wz      | 45578 | 44351 |       1026 |          1017 | 97.3%      | 6.97%          | 6.94%
+ 7h2xn      | 18779 | 18357 |        458 |           473 | 97.8%      | 3.11%          | 3.23%
+ 7h2xp      | 49506 | 48815 |       1020 |           998 | 98.6%      | 6.93%          | 6.81%
+ 7h2xq      | 15084 | 14851 |        299 |           307 | 98.5%      | 2.03%          | 2.09%
+ 7h2xr      | 45993 | 45609 |        909 |           919 | 99.2%      | 6.18%          | 6.27%
+ 7h2y2      | 10100 |  9564 |        339 |           373 | 94.7%      | 2.30%          | 2.54%
+ 7h2y8      | 62380 | 61400 |       1594 |          1263 | 98.4%      | 10.83%         | 8.61%
+ 7h2y9      | 16502 | 16266 |        373 |           398 | 98.6%      | 2.54%          | 2.71%
+ 7h2yb      | 64014 | 63637 |       1163 |          1053 | 99.4%      | 7.91%          | 7.18%
+ 7h2yc      | 18419 | 18154 |        328 |           322 | 98.6%      | 2.23%          | 2.20%
+ 7h2z0      | 63156 | 62488 |       1354 |          1392 | 98.9%      | 9.20%          | 9.49%
+ 7h2z1      | 29170 | 28595 |        658 |           710 | 98.0%      | 4.47%          | 4.84%
+ 7h2z2      | 13564 | 11061 |        254 |           412 | 81.5%      | 1.73%          | 2.81%
+ 7h2z3      |   967 |   939 |         39 |            41 | 97.1%      | 0.27%          | 0.28%
