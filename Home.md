@@ -1,1 +1,1 @@
-Welcome to the specifications wiki!
+LIXO, **estamos em construção**!
