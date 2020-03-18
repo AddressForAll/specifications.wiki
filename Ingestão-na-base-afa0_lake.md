@@ -147,4 +147,33 @@ CREATE MATERIALIZED VIEW mvw_endereco_bh AS
 	 ST_GeomFromText("GEOMETRIA",4326) AS geom_pt
   FROM ingest.endereco_bh
 ; -- expected 735894 rows, as `wc -l file`
+
+CREATE VIEW vw01counts_endereco_bh AS
+  SELECT street_prefix, count(*) n, count(cep) n_cep, count(house_number) n_house_number  
+  FROM mvw_endereco_bh 
+  group by 1 
+  order by 2 desc;
 ```
+
+Resultado de `vw01counts_endereco_bh`, baseado em arquivo `ENDERECO.csv` original de 2020-03-16:
+
+street_prefix |   n    | n_cep  | n_house_number
+--------------|--------|--------|----------------
+RUA           | 642169 | 638148 |         642169
+ AVE           |  49640 |  49120 |          49640
+ BEC           |  33489 |  26263 |          33489
+ PCA           |   2808 |   2571 |           2808
+ ROD           |   2056 |   2056 |           2056
+ TRV           |   2020 |   1293 |           2020
+ ALA           |   1977 |   1977 |           1977
+ VDP           |    814 |    110 |            814
+ EST           |    714 |    701 |            714
+ VIA           |     82 |     82 |             82
+ RDP           |     49 |     47 |             49
+ TRE           |     30 |      1 |             30
+ LRG           |     25 |      8 |             25
+ VDT           |     14 |      3 |             14
+ TRI           |      4 |      0 |              4
+ ELP           |      2 |      0 |              2
+ ACS           |      1 |      0 |              1
+
