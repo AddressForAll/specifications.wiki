@@ -279,6 +279,8 @@ FROM (
   FROM vw01_endereco_bh_via 
   GROUP BY 1
 ) t; --  media=50±66  | mediana=30  | mx=1338  | mn=1
+--  WHERE n<=30; WHERE n>30; 
 ```
-Bastante satisfatório, com ~95% dos endereços referenciáveis em geometrias de via. A mediana indica que a maioria das vias tem pelo menos 30 endereços. O desvio padrão é alto, acima da média, tendo uma das vias com ~1340 endereços.
+Bastante satisfatório, com ~95% dos endereços referenciáveis em geometrias de via. A mediana indica que a maioria das vias tem pelo menos 30 endereços. O desvio padrão é alto, acima da média, tendo uma das vias ~1340 endereços.
 
+Entre as vias acima da mediana, a média é de 87±77 endereços/via; abaixo a média é 14±9 endereços/via.
