@@ -71,9 +71,9 @@ else {
 O arquivo gerado é que determina o formato da tabela de ingestão. Ele pode ser gerado por `node` e gravado digamos como `/tmp/pg_io/endereco_bh.sql`.
 
 ### Ingestão As-Is
-Do inglês _as is_ é "tal como ele é", ou seja, não fazemos nenhuma adaptação ou filtragem sobre o arquivo original. Esta estratégia, apesar de ligeiramente segura e mais simples no planejamento, precisa ser justificada:
+Do inglês _as is_ é "tal como ele é", ou seja, não fazemos nenhuma adaptação ou filtragem sobre o arquivo original. Esta estratégia, apesar de ligeiramente mais segura e mais simples no planejamento, precisa ser justificada:
 
-> Raramente será necessária a cópia integral do arquivo... Mesmo o IBGE gera redudância em seus arquivos, e precisamos eliminar a redundância para consumir menos espaço em disco e **não poluir a análise** (consome mais horas de recurso humano mais caro).
+> Raramente será necessária a cópia integral do arquivo... Mesmo o IBGE gera redudância em seus arquivos, e precisamos eliminar a redundância para consumir menos espaço em disco e **não poluir a análise** (consome mais horas do recurso humano mais caro).
 
 No pior caso o arquivo é muito grande para ser mantido "em aberto" na _staging area_ e,
 devido ao requisio 2 acima, como o formato `.zip` não permite _streaming_, depois do FTP ou já no descktop do operador, convém converter para `.gz` (gzip).
@@ -143,9 +143,9 @@ CREATE FOREIGN TABLE ingest.endereco_bh (
 -- após eventual edição usar:
 --  DROP MATERIALIZED VIEW mvw_endereco_bh;
 CREATE MATERIALIZED VIEW mvw_endereco_bh AS 
-  SELECT "ID_LOGRADOURO" AS street_id,       "SIGLA_TIPO_LOGRADOURO" AS street_prefix, 
-         "NOME_LOGRADOURO" AS street_name,   "NUMERO_IMOVEL"::integer AS house_number,
-         "NOME_BAIRRO_POPULAR" AS bairro,    "CEP" AS cep,
+  SELECT "ID_LOGRADOURO"::int AS street_id,   "SIGLA_TIPO_LOGRADOURO" AS street_prefix, 
+         "NOME_LOGRADOURO" AS street_name,    "NUMERO_IMOVEL"::integer AS house_number,
+         "NOME_BAIRRO_POPULAR" AS bairro,     "CEP" AS cep,
 	 ST_GeomFromText("GEOMETRIA",31983) AS geom_pt -- ou usar ST_transform(geom_pt,4326)
   FROM ingest.endereco_bh
 ; -- expected 735894 rows, as `wc -l file`
@@ -240,3 +240,36 @@ ghs_pref5 |   n    | n_cep  | n_dstCep | n_dst_strt | n_Cep_prc | n_dstCep_prc |
  7h2z1      | 29170 | 28595 |        658 |           710 | 98.0%      | 4.47%          | 4.84%
  7h2z2      | 13564 | 11061 |        254 |           412 | 81.5%      | 1.73%          | 2.81%
  7h2z3      |   967 |   939 |         39 |            41 | 97.1%      | 0.27%          | 0.28%
+
+## Ingestão das geometrias de via
+São aproximadamente 15,5 mil logradouros distintos. 
+Comparando o número de identificadores (IDs) de via citados nos endereços, com o número total de IDs de via na tabela das suas geometrias:
+```sql
+SELECT count(gid) n_segmentos, count(distinct id_lograd) ndst, max(id_lograd) mx FROM logradouroline;
+--  n_segmentos | ndst  |     mx
+--        15598 | 15598 | 313488
+SELECT count(*) n, count(distinct street_id) ndst, max(street_id) mx FROM mvw_endereco_bh;
+-- n=735894  | ndst=14663   |   mx=313559
+```
+Do que concluímos que os identificadores parecem compatíveis e podemos fazer o _join_:
+
+```sql
+CREATE VIEW vw01_endereco_bh_via AS 
+   SELECT m.*, g.compriment, g.geom
+   FROM logradouroline g INNER JOIN mvw_endereco_bh m 
+   ON g.id_lograd::int = m.street_id::int
+;
+-- Relatórios manuais:
+SELECT COUNT(*) n FROM vw01_endereco_bh_via ; -- 694474 = 94.4% de 735894.
+
+SELECT round(avg(n)) media,         round(stddev_pop(n)) desvio,
+       percentile_disc(0.5) within group (order by n) AS mediana,
+       max(n) mx, min(n) mn
+FROM (
+  SELECT street_id, COUNT(*) n 
+  FROM vw01_endereco_bh_via 
+  GROUP BY 1
+) t; --  media=50±66  | mediana=30  | mx=1338  | mn=1
+```
+Bastante satisfatório, com ~95% dos endereços referenciáveis em geometrias de via. A mediana indica que a maioria das vias tem pelo menos 30 endereços. O desvio padrão é alto, acima da média, tendo uma das vias com ~1340 endereços.
+
