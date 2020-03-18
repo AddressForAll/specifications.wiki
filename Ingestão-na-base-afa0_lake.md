@@ -6,17 +6,19 @@ A metodologia AddressForAll **é caixa-preta e independente**, usuários possuem
 
 ## Requisitos do processo de ingestão
 1. alta confiabilidade (sem adulteração ou perda de dados);
-2. baixo consumo de [_staging area_](https://en.wikipedia.org/wiki/Staging_(data)), memória RAM e CPU;
+2. baixo consumo de [_staging area_](https://en.wikipedia.org/wiki/Staging_(data)), memória RAM e CPU do servidor;
 3. alta interoperabilidade (no caso compatibilidade com padrões SQL e PostgreSQL);
-4. preservação de metadados;
-5. disponibilidade de [operações ETL](https://en.wikipedia.org/wiki/Extract,_transform,_load) e/ou SQL típicas para gerar tabela SQL final.
+4. preservação de metadados (padrão ou adaptação de FrictionLessData);
+5. \[caso filtragem permitida\] disponibilidade de [operações ETL](https://en.wikipedia.org/wiki/Extract,_transform,_load) e/ou SQL (`FOREIGN TABLE`) típicas, para gerar tabela SQL final.
 
 O requisito 2 de baixo consumo requer tipicamente que as ferramentas todas trabalhem com  [_standard streams_](https://en.wikipedia.org/wiki/Standard_streams), propiciando o uso de [_algorítmos online_ clássicos](https://en.wikipedia.org/wiki/Online_algorithm) para o trabalho em [pipe](https://en.wikipedia.org/wiki/Pipeline_(Unix)), ou o uso de [_algorítmos streaming_](https://en.wikipedia.org/wiki/Streaming_algorithm) mais sofisticados, trabalhando em [partições isoladas](https://en.wikipedia.org/wiki/Partition_(database)).
 
-O requisito 4 vem do uso do padrão JSON datapackage do FrictionLessData, armazenado no SQL.
+O requisito 4 vem do uso do padrão JSON datapackage do FrictionLessData, armazenado na base SQL como JSONb na tabela de metadados do SQL-schema (_ingest_, _testing_ ou _stable_) correspondente.
+
+Algumas opções de ferramentas recomendadas para o processo ETL com arquivos CSV: [tableschema-py](https://github.com/frictionlessdata/tableschema-py), [gawk-csv](http://gawkextlib.sourceforge.net/csv/gawk-csv.html#CSV-Extension-Tutorial) (ou [miller](http://johnkerl.org/miller/doc/)). Apesar de válidas, ferramentas complexas como o [Pandas](https://en.wikipedia.org/wiki/Pandas_(software)) exigem conhecimento mais profundo e tentam fazer o papel do PostgreSQL, que sempre será o mais eficiente. Ferramentas baseadas em Apache Spark seriam exagero, superdimensionadas para a maior parte dos casos de uso.
 
 ## Exemplo de dados oficiais
-As prefeituras da maior parte das capitais e grandes cidades brasileiras já oferecem dados abertos com componente espacial. A exemplo da Prefeitura de Belo Horizonte (MG), alguns dados encontram-se em CSV, alguns em Shape file, outros em [XML tipo WFS](https://en.wikipedia.org/wiki/Web_Feature_Service). São padrões interoperáveis e cumprem com requisitos mínimos de qualidade (ex. precisão dos pontos) e interoperabilidade (ex. CSV codificado em UTF8).
+As prefeituras da maior parte das capitais e grandes cidades brasileiras já oferecem dados abertos com componente espacial. A exemplo da Prefeitura de Belo Horizonte (MG), alguns dados encontram-se em CSV, alguns em Shape file, outros em [XML tipo WFS](https://en.wikipedia.org/wiki/Web_Feature_Service). São padrões interoperáveis e cumprem com requisitos mínimos de qualidade (ex. precisão dos pontos) e interoperabilidade (ex. CSV codificado em UTF8). Exemplos ilustrativos:
 
 * Ruas e demais vias fornecidas shape file no download do site do mapa de BH.
 * Arquivo `ENDERECOS.CSV` fornecido em separado.
@@ -24,12 +26,43 @@ As prefeituras da maior parte das capitais e grandes cidades brasileiras já ofe
 
 ## Ingestão de CSV oficial
 
-Arquivos CSV grandes são melhor manipulados em formato comprimido, podendo ser solicitados desde a origem, por exemplo `ENDERECOS.csv.zip`.
+Arquivos CSV grandes são melhor manipulados em formato comprimido, podendo ser solicitados desde a origem, por exemplo `ENDERECO.csv.zip`, mas de preferência `.gz`.
 
-### Detecção do formato e estratégia de ingestão
+Estando em formato não-comprimido ou em `.csv.gz`, pode-se  conferir previamente o tamanho para depois (**controle de qualidade**) confirmar se "bateu",  `gunzip -c ENDERECO.csv.gz | wc -l`. <br/>No exemplo ilustrado resultou em 735894 linhas de arquivo (descontando a linha de cabeçalho são 735893 linhas de tabela).
+
+### Detecção da estrutura e estratégia de ingestão
 O software recomendado [_tableschema_](https://github.com/frictionlessdata/tableschema-py) gera também um *client* para terminal, e no UBUNTU resulta no comando `tableschema infer`, que faz a detecção do formato do CSV, quando este não for previamente conhecido.
 
-Conforme veremos abaixo, todo o tratamento do arquivo nas operações 
+O _tableschema infer_ gera um objeto JSON que pode ser agregado num template de script Javascript, resultando em algo como:
+```js
+var j= {'fields': [
+  {'type': 'string', 'name': 'FID', 'format': 'default'}, 
+  {'type': 'integer', 'name': 'IDEND', 'format': 'default'}, 
+   ...
+  {'type': 'string', 'name': 'NORTE', 'format': 'default'}
+ ],
+ 'missingValues': ['']
+};
+var sql_strut = [];
+var tname = "endereco_bh";
+var fname = `/tmp/pg_io/${tname}.csv`;
+j.fields.forEach(e => sql_strut.push(
+  ' "'+e.name+'" '+(e.type=='string'? 'text': (e.type=='integer'? 'bigint': e.type))
+));
+sql_strut = sql_strut.join(",\n");
+```
+Conforme veremos abaixo, todo o tratamento do arquivo nas operações ETL requerem decisão prévia da estratégia: ingestao "as is" ou ingestão filtrada. Portanto saída `sql_strut` será utilizada como tabela conforme a estartégia adotada:
+
+```js
+if (estrategy=='as_is')
+  console.log(`\nCREATE TABLE asis_${tname} (\n${sql_strut}\n);`);
+else {
+  console.log(`\nCREATE FOREIGN TABLE ingest.${tname} (\n${sql_strut}\n) SERVER csv_files OPTIONS (`);
+  console.log(`  filename '${fname}', format 'csv', header 'true'\n);`);
+}
+```
+
+O arquivo gerado é que determina o formato da tabela de ingestão. Ele pode ser gerado por `node` e gravado digamos como `/tmp/pg_io/endereco_bh.sql`.
 
 ### Ingestão As-Is
 Do inglês _as is_ é "tal como ele é", ou seja, não fazemos nenhuma adaptação ou filtragem sobre o arquivo original. Esta estratégia, apesar de ligeiramente segura e mais simples no planejamento, precisa ser justificada:
@@ -41,7 +74,73 @@ devido ao requisio 2 acima, como o formato `.zip` não permite _streaming_, depo
 
 ```sh
 cd /tmp/pg_io
+psql "postgres://postgres@localhost/afa0_lake"  < endereco_bh.sql # gera a tabela
 unzip ENDERECO.csv.zip
 gzip ENDERECO.csv # produz ENDERECO.csv.gz
+psql "postgres://postgres@localhost/afa0_lake" -c "\
+  COPY asis_endereco_bh \
+  FROM PROGRAM 'gunzip -c /tmp/pg_io/ENDERECO.csv.gz' \
+  HEADER CSV DELIMITER ',' \
+"
+# caso online, preferir `PROGRAM 'wget -q -O - "$@" "https://etc.etc/etc/ENDERECO.csv"'
+# SE nenhum erro, rm ENDERECO.csv.zip; SENAO nano endereco_bh.sql
 ```
-Em formato `.gz` está pronto para ser ingerido _as-is_. 
+
+No exemplo ilustrado houve erro com o campo `IDEND` que não é inteiro mas hexadecimal, portanto foi editado para `text`. 
+
+### Ingestão filtrada
+Mesmo arquivos CSV grandes ainda cabem com  folga no disco do servidor, de modo que podemos descomprimir o arquivo e aproveitar o fato de que a tabela final ocupará menos espaço que o CSV original. Na prática pode-se conferir com o comando `df -h`  se o CSV não acrescenou mais do que 1% a 5%, e se pelo "Use%" não passou dos 80%.
+
+NOTA. Para arquivos *gigantes*, precisamos recorrer (muito raramente) ao comando `gawk-csv` para filtar em pipe com o `gzip`. Até 2020 o PostreSQL [**não ** oferecia execussão em pipe para `FOREIGN TABLE`](https://stackoverflow.com/a/51803481/287948): deve-se editar o CREATE TABLE do COPY e gerar com mesmo métodologia que "Ingestão As-Is" descrita na seção anterior.
+
+No exemplo ilustrado o arquivo `endereco_bh.sql`  gerado para esta estratégia iniciaria pela cláusula SQL `CREATE FOREIGN TABLE ingest.endereco_bh`. É preciso então acrescentar no final do mesmo arquivo SQL a cláusula de `CREATE MATERIALIZED VIEW`, **com todas as transformações desejadas**  e então executar e esperar:
+
+```sh
+psql "postgres://postgres@localhost/afa0_lake"  < endereco_bh.sql
+```
+O arquivo SQL completo do exemplo ilustrado foi:
+```sql
+-- Para a primeira vez:
+--   CREATE SCHEMA ingest;
+--   CREATE EXTENSION file_fdw;
+--   CREATE SERVER files FOREIGN DATA WRAPPER file_fdw;
+-- após eventual edição usar:
+--  DROP FOREIGN TABLE ingest.endereco_bh;
+
+CREATE FOREIGN TABLE ingest.endereco_bh (
+ "FID" text,
+ "IDEND" text, -- hexadecimal
+ "ID_EDC" bigint,
+ "STATUS" text,
+ "IND_ATIVO" text,
+ "ID_LOGRADOURO" bigint,
+ "SIGLA_TIPO_LOGRADOURO" text,
+ "NOME_LOGRADOURO" text,
+ "NUMERO_IMOVEL" bigint,
+ "LETRA_IMOVEL" text,
+ "ID_BAIRRO_POPULAR" bigint,
+ "NUM_BAIRRO_POPULAR" bigint,
+ "NOME_BAIRRO_POPULAR" text,
+ "ID_BAIRRO_CARTORIAL" bigint,
+ "NUM_BAIRRO_CARTORIAL" bigint,
+ "TIPO_BAIRRO_CARTORIAL" text,
+ "NOME_BAIRRO_CARTORIAL" text,
+ "ID_REGIONAL" bigint,
+ "NOME_REGIONAL" text,
+ "CEP" bigint,
+ "GEOMETRIA" text,
+ "LESTE" text,
+ "NORTE" text
+) SERVER  files OPTIONS (
+  filename '/tmp/pg_io/ENDERECO.csv', format 'csv', header 'true'
+);
+-- após eventual edição usar:
+--  DROP MATERIALIZED VIEW mvw_endereco_bh;
+CREATE MATERIALIZED VIEW mvw_endereco_bh AS 
+  SELECT "ID_LOGRADOURO" AS street_id,       "SIGLA_TIPO_LOGRADOURO" AS street_prefix, 
+         "NOME_LOGRADOURO" AS street_name,   "NUMERO_IMOVEL"::integer AS house_number,
+         "NOME_BAIRRO_POPULAR" AS bairro,    "CEP" AS cep,
+	 ST_GeomFromText("GEOMETRIA",4326) AS geom_pt
+  FROM ingest.endereco_bh
+; -- expected 735894 rows, as `wc -l file`
+```
