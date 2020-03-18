@@ -158,17 +158,24 @@ CREATE VIEW vw01counts_endereco_bh AS
 ;
 CREATE VIEW vw02ghs_endereco_bh AS
   SELECT *,
-         (100.0*n_cep/n)::NUMERIC(3,1)::text ||'%'      AS n_cep_perc,
-         (100.0*n_dist_cep/n)::NUMERIC(3,2)::text ||'%' AS n_distcep_perc
+         (100.0*n_cep/n)::NUMERIC(5,1)::text ||'%'      AS n_cep_perc,
+         (100.0*n_dist_cep/ntotdist_cep)::NUMERIC(5,2)::text ||'%' AS n_distcep_perc,
+         (100.0*n_dist_street/ntotdist_strt)::NUMERIC(5,2)::text ||'%' AS n_dist_street_perc
   FROM (
-    SELECT st_geohash(ST_Transform(geom_pt,4326),4) ghs_prefix, 
+    SELECT st_geohash(ST_Transform(geom_pt,4326),5) ghs_prefix,
+	       ntotdist_cep, ntotdist_strt,
            count(*) n, 
            count(cep) n_cep,
-           count(DISTINCT cep) n_dist_cep 
-    FROM mvw_endereco_bh 
-    group by 1 
+           count(DISTINCT cep) n_dist_cep,
+		   count(DISTINCT street_id) n_dist_street
+    FROM mvw_endereco_bh, (
+	   SELECT count(DISTINCT cep) AS ntotdist_cep,
+	          count(DISTINCT street_id) AS ntotdist_strt
+	   FROM mvw_endereco_bh
+	) t0
+    group by 1,2,3
     order by 2 desc
-  ) t;
+  ) t1;
 ```
 
 Resultado de `vw01counts_endereco_bh`, baseado em arquivo `ENDERECO.csv` original de 2020-03-16:
