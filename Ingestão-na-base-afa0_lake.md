@@ -22,10 +22,10 @@ O requisito 4 vem do uso do padrão JSON datapackage do FrictionLessData, armaze
 Algumas opções de ferramentas recomendadas para o processo ETL com arquivos CSV: [tableschema-py](https://github.com/frictionlessdata/tableschema-py), [gawk-csv](http://gawkextlib.sourceforge.net/csv/gawk-csv.html#CSV-Extension-Tutorial) (ou [miller](http://johnkerl.org/miller/doc/)). Apesar de válidas, ferramentas complexas como o [Pandas](https://en.wikipedia.org/wiki/Pandas_(software)) exigem conhecimento mais profundo e tentam fazer o papel do PostgreSQL, que sempre será o mais eficiente. Ferramentas baseadas em Apache Spark seriam exagero, superdimensionadas para a maior parte dos casos de uso.
 
 ## Exemplo de dados oficiais
-As prefeituras da maior parte das capitais e grandes cidades brasileiras já oferecem dados abertos com componente espacial. A exemplo da Prefeitura de Belo Horizonte (MG), alguns dados encontram-se em CSV, alguns em Shape file, outros em [XML tipo WFS](https://en.wikipedia.org/wiki/Web_Feature_Service). São padrões interoperáveis e cumprem com requisitos mínimos de qualidade (ex. precisão dos pontos) e interoperabilidade (ex. CSV codificado em UTF8). Exemplos ilustrativos:
+As prefeituras da maior parte das capitais e grandes cidades brasileiras já oferecem dados abertos com componente espacial. A exemplo da Prefeitura de Belo Horizonte (MG), alguns dados encontram-se em CSV, alguns em Shape file, outros em [XML tipo WFS](https://en.wikipedia.org/wiki/Web_Feature_Service). São padrões interoperáveis e cumprem com requisitos mínimos de qualidade (ex. precisão dos pontos) e interoperabilidade (ex. CSV codificado em UTF8). Exemplos ilustrativos obtidos [da aba de *downloads* deste site](http://bhmap.pbh.gov.br/v2/mapa/idebhgeo):
 
-* Ruas e demais vias fornecidas shape file no download do site do mapa de BH.
-* Arquivo `ENDERECOS.CSV` fornecido em separado.
+* Ruas e demais vias fornecidas como  *Shape file*.
+* Arquivo `ENDERECOS.CSV` indicado na lista como "endereçamentos".
 * [XML WFS dos polígonos de bairro](http://bhmap.pbh.gov.br/v2/api/wfs?SERVICE=WFS&VERSION=1.0.0&REQUEST=GetFeature&TYPENAME=ide_bhgeo:BAIRRO&SRSNAME=EPSG:31983).
 
 O último é o único que tem a dica de [SRID](https://postgis.net/docs/ST_SRID.html) para as demaias geometrias, SRID=[EPSG:31983](https://epsg.io/31983). Como não há 100% de garantia de correspondência, confirma-se por `SELECT * from SPATIAL_REF_SYS where srid=31983`.
