@@ -157,9 +157,9 @@ CREATE VIEW vw01counts_endereco_bh AS
   order by 2 desc
 ;
 CREATE or replace FUNCTION endereco_bh_CntGeohash(p_digits integer DEFAULT 4)
-RETURNS TABLE (
-  ghs_prefix text, n int, n_cep int, n_dist_cep int, 
-  n_dist_street int, n_cep_perc text, n_distcep_perc text, n_dist_street_perc text
+RETURNS TABLE ( 
+  ghs_prefix text, n int, n_cep int, n_dstCep int, 
+  n_dst_street int, n_cep_prc text, n_dstCep_prc text, n_dst_street_prc text
 ) AS $f$
   SELECT ghs_prefix, n::int,n_cep::int, n_dist_cep::int, n_dist_street::int,
          (100.0*n_cep/n)::NUMERIC(5,1)::text ||'%'      AS n_cep_perc,
@@ -208,19 +208,18 @@ RUA           | 642169 | 638148 |         642169
 
 O `endereco_bh_CntGeohash(digitos)` é baseado nas quadrículas de Geohash, com 4 depois com 5 dígitos:
 
-ghs_prefix |   n    | n_cep  | n_dist_cep | n_dist_street | n_Cep_perc | n_distCep_perc | n_dist_street_perc
------------|--------|--------|------------|---------------|------------|----------------|--------------------
+ghs_pref4 |   n    | n_cep  | n_dstCep | n_dst_strt | n_Cep_prc | n_dstCep_prc | n_dst_strt_prc
+-----------|--------|--------|----------|---------------|------------|----------------|--------------------
 7h2w       | 328260 | 322644 |       6794 |          6776 | 98.3%      | 46.18%         | 46.21%
  7h2x       | 129362 | 127632 |       2515 |          2545 | 98.7%      | 17.09%         | 17.36%
  7h2y       | 171415 | 169021 |       3557 |          3195 | 98.6%      | 24.18%         | 21.79%
  7h2z       | 106857 | 103083 |       2217 |          2470 | 96.5%      | 15.07%         | 16.85%
 
-
-ghs_prefix |   n    | n_cep  | n_dist_cep | n_dist_street | n_Cep_perc | n_distCep_perc | n_dist_street_perc
------------|--------|--------|------------|---------------|------------|----------------|--------------------
-7h2wj      |  9088 |  8948 |        256 |           259 | 98.5%      | 1.74%          | 1.77%
- 7h2wm      | 18245 | 18132 |        342 |           355 | 99.4%      | 2.32%          | 2.42%
- 7h2wn      | 28851 | 28490 |        691 |           738 | 98.7%      | 4.70%          | 5.03%
+ghs_pref5 |   n    | n_cep  | n_dstCep | n_dst_strt | n_Cep_prc | n_dstCep_prc | n_dst_strt_prc
+----------|--------|--------|------------|---------------|------------|----------------|--------------------
+7h2wj     |  9088&nbsp;&nbsp; |  8948&nbsp;&nbsp; |        256 |        259 | 98.5%      | 1.74%     | 1.77%
+ 7h2wm    | 18245             | 18132             |        342 |        355 | 99.4%      | 2.32%      | 2.42%
+ 7h2wn    | 28851&nbsp; | 28490&nbsp; |        691 |       738 | 98.7%      | 4.70%      | 5.03%
  7h2wp      |  2758 |  2459 |         65 |            84 | 89.2%      | 0.44%          | 0.57%
  7h2wq      | 45336 | 44562 |        868 |           920 | 98.3%      | 5.90%          | 6.27%
  7h2wr      | 30756 | 30277 |        853 |           840 | 98.4%      | 5.80%          | 5.73%
