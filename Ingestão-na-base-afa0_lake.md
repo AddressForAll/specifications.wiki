@@ -242,6 +242,15 @@ ghs_pref5 |   n    | n_cep  | n_dstCep | n_dst_strt | n_Cep_prc | n_dstCep_prc |
  7h2z3      |   967 |   939 |         39 |            41 | 97.1%      | 0.27%          | 0.28%
 
 ## Ingestão das geometrias de via
+O conjunto de "arquivos shape" pode ser  carregado com `shp2pgsql`:
+
+```sh
+cd /tmp/sandbox
+unzip LOGRADOURO.zip
+# conferir com ls *.shp  
+shp2pgsql LOGRADOUROLine.shp  |  psql "postgres://postgres@localhost/osms0_lake"`.
+```
+
 São aproximadamente 15,5 mil logradouros distintos. 
 Comparando o número de identificadores (IDs) de via citados nos endereços, com o número total de IDs de via na tabela das suas geometrias:
 ```sql
