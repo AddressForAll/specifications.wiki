@@ -4,6 +4,10 @@ A metodologia AddressForAll **é caixa-preta e independente**, usuários possuem
 * **Dados espaciais abertos** e padrões OSM e OSM-Stable.
 * Ferramentas externas de gestão e preservação de **dados abertos**, https://FrictionLessData.io/software/
 
+PS: os nomes de base de dados AddressForAll seguem padrão similar (numeração 0, 1, 2) aos [nomes de base no OSM-Stable](http://addressforall.org/osms/Conventions/#nomes-de-banco-de-dados). A base `afa0_lake`  é o [_Data Lake_](https://en.wikipedia.org/wiki/Data_lake) da  tecnologia AddressForAll.
+
+------
+
 ## Requisitos do processo de ingestão
 1. alta confiabilidade (sem adulteração ou perda de dados);
 2. baixo consumo de [_staging area_](https://en.wikipedia.org/wiki/Staging_(data)), memória RAM e CPU do servidor;
