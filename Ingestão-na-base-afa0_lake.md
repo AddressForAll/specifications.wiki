@@ -298,11 +298,11 @@ FROM (
 --      201 |      155 |          445 |       14038 |  14038
 --     1138 |      853 |         1726 |        1560 |   1560
 ```
-Endereços e vias estão bem casados, ~95% dos endereços referenciam geometrias de via presentes na tabela `logradouroline`. A mediana indica que a maioria das vias tem pelo menos 30 endereços. O desvio padrão é alto, acima da média, tendo uma das vias ~1340 endereços.
+Endereços e vias estão bem casados, ~95% dos endereços referenciam geometrias de via presentes na tabela `logradouroline`. A mediana indica que 50% das vias tem 30&nbsp;endereços ou mais. O desvio padrão é alto, acima da média (50), tendo uma das vias ~1340&nbsp;endereços.
 
-Entre as vias com número de endereços acima da mediana, a média é de 87±77 endereços/via; abaixoa da mediana a média é 14±9 endereços/via. Arredondando podemos supor que as vias mais longas possuem ~90 endereços/via e as mais curtas ~15 endereços/via.
+Entre as vias com número de endereços _acima da mediana_, a média é de 87±77&nbsp;endereços/via; _abaixo da mediana_ a média é de 14±9&nbsp;endereços/via. Arredondando podemos supor que as vias mais longas possuem ~90 endereços/via e as mais curtas ~15&nbsp;endereços/via.
 
-Sobre a geomertia das vias. A equivalência entre `n_segmentos` e `n_cmpt` indica que foram modeladas como segmentos únicos. Entre os 90% das vias com comprimento menor, a média é de  ~200±160  metros (201±155); entre as 10% maiores, a média é de ~1200±900 metros (1138±853). 
+Sobre a geomertia das vias. A equivalência entre `n_segmentos` e `n_cmpt` indica que foram modeladas como segmentos únicos. Entre os 90% das vias com comprimento menor, a média é de  ~200±160&nbsp;metros (201±155); entre as 10% maiores, a média é de ~1200±900&nbsp;metros (1138±853). 
 
-Imaginando que fosse válida a média de endereços/via para vias curtas e longas respectivamente, teríamos a estimativa de 1200/90=13,3 metros entre pontos nas vias maiores e 200/15=13,3 metros nas vias menores. Ou seja, são consistentes e nos permitem supor um tamanho de "frente de lote" médio de 13 metros, o que é razoável para espaços urbanos.
+Imaginando que fosse válida a média de endereços/via para vias curtas e longas respectivamente, teríamos a estimativa de 1200/90=13,3&nbsp;metros entre pontos nas vias maiores e 200/15=13,3&nbsp;metros nas vias menores. Ou seja, são consistentes e nos permitem supor um tamanho de "frente de lote" médio de 13&nbsp;metros, o que é razoável para espaços urbanos.
 
