@@ -183,7 +183,8 @@ RETURNS TABLE (
   $f$ LANGUAGE SQL IMMUTABLE
 ;
 ```
-
+Nota: o SRID pode vir como parâmetro já no comando `shp2pgsql`. Em caso de dúvida sobre o SRID, pode-se carregar o shape e a tabela `mvw_endereco_bh` sem  SRID, para fazer avaliação com dado bruto, e depois aplicar algo como `SELECT UpdateGeometrySRID('logradouroline','geom',31983)`.
+ 
 Resultado de `vw01counts_endereco_bh`, baseado em arquivo `ENDERECO.csv` original de 2020-03-16:
 
 street_prefix |   n    | n_cep  | n_house_number
@@ -271,16 +272,37 @@ CREATE VIEW vw01_endereco_bh_via AS
 -- Relatórios manuais:
 SELECT COUNT(*) n FROM vw01_endereco_bh_via ; -- 694474 = 94.4% de 735894.
 
-SELECT round(avg(n)) media,         round(stddev_pop(n)) desvio,
-       percentile_disc(0.5) within group (order by n) AS mediana,
-       max(n) mx, min(n) mn
+SELECT round( AVG(n) ) n_med,
+       round( stddev_pop(n) ) n_dev,
+       percentile_disc(0.5) within group (order by n) AS n_mediana,
+       MAX(n) n_max, MIN(n) n_min
 FROM (
   SELECT street_id, COUNT(*) n 
   FROM vw01_endereco_bh_via 
   GROUP BY 1
-) t; --  media=50±66  | mediana=30  | mx=1338  | mn=1
---  WHERE n<=30; WHERE n>30; 
-```
-Bastante satisfatório, com ~95% dos endereços referenciáveis em geometrias de via. A mediana indica que a maioria das vias tem pelo menos 30 endereços. O desvio padrão é alto, acima da média, tendo uma das vias ~1340 endereços.
+) t; -- n_med=50±66  | n_mediana=30  | n_max=1338  | n_min=1
+--  WHERE n<=30; WHERE n>30;
 
-Entre as vias acima da mediana, a média é de 87±77 endereços/via; abaixo a média é 14±9 endereços/via.
+SELECT round( AVG(cmpt) ) cmpt_med, 
+   round( stddev_pop(cmpt) ) cmpt_dev, 
+   percentile_disc(0.9) within group (order by round(cmpt)) AS cmpt_maiores,
+   sum(n) n_segmentos,
+   count(*) n_cmpt
+FROM (
+  SELECT id_lograd, SUM(compriment) cmpt, count(*) n
+  FROM logradouroline -- WHERE compriment<=650; WHERE n>650
+  GROUP BY 1
+) t;
+-- cmpt_med | cmpt_dev | cmpt_maiores | n_segmentos | n_cmpt
+--      294 |      417 |          650 |       15598 |  15598
+--      201 |      155 |          445 |       14038 |  14038
+--     1138 |      853 |         1726 |        1560 |   1560
+```
+Endereços e vias estão bem casados, ~95% dos endereços referenciam geometrias de via presentes na tabela `logradouroline`. A mediana indica que a maioria das vias tem pelo menos 30 endereços. O desvio padrão é alto, acima da média, tendo uma das vias ~1340 endereços.
+
+Entre as vias com número de endereços acima da mediana, a média é de 87±77 endereços/via; abaixoa da mediana a média é 14±9 endereços/via. Arredondando podemos supor que as vias mais longas possuem ~90 endereços/via e as mais curtas ~15 endereços/via.
+
+Sobre a geomertia das vias. A equivalência entre `n_segmentos` e `n_cmpt` indica que foram modeladas como segmentos únicos. Entre os 90% das vias com comprimento menor, a média é de  ~200±160  metros (201±155); entre as 10% maiores, a média é de ~1200±900 metros (1138±853). 
+
+Imaginando que fosse válida a média de endereços/via para vias curtas e longas respectivamente, teríamos a estimativa de 1200/90=13,3 metros entre pontos nas vias maiores e 200/15=13,3 metros nas vias menores. Ou seja, são consistentes e nos permitem supor um tamanho de "frente de lote" médio de 13 metros, o que é razoável para espaços urbanos.
+
