@@ -18,3 +18,29 @@ Subdomínio `docs.AddressForAll.org`: Portal da documentação técnica. Paths c
 Subdomínio `api.AddressForAll.org`: Endpoints para todas as APIs previstas. Vale a mesma separação de path baseado em `{pais}/{estado}/{cidade}` quando a API precisar filtrar jurisdições.
 
 
+-----
+
+## GeoJSON
+
+Ver [issue2](https://github.com/AddressForAll/specifications/issues/2):
+
+```sql
+BEGIN;
+-- select count(*) n, count(housenumber) filter (where housenumber>0) as n_valid
+-- from brsp_saovicente_ingest20200320; -- n-n_valid=41779-41459=320
+
+--- TESTE DE GEOJSON BOM:
+SELECT file_put_contents('/tmp/amostra_bom.geojson',   jsonb_build_object(
+    'type', 'FeatureCollection',
+	'features', jsonb_agg(x) 
+    )::text)
+FROM (
+  select ST_AsGeoJSON(ST_Transform(geom,4326),7)::jsonb
+       || jsonb_build_object('properties', jsonb_build_object('housenumber', housenumber))
+  from brsp_saovicente_ingest20200320
+  where housenumber>0 -- for RUIN: housenumber<0 
+  limit 1000  -- for RUIN: -1 
+) t(x)
+;
+COMMIT; 
+```
