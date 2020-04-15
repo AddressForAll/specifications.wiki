@@ -53,6 +53,7 @@ Foi proposto o uso do nomeLex, mesmo assim alguns nomes são muito longos, porta
 * abreviação de prefixos e sufixos tais como "rua", "junior", "coronel", "santa", etc.
 * uso de iniciais do nome "São José dos Campos" pode ser "S.J.Campos"
 * remoção de vogal não-inicial, "Campos" pode ser "Cmps".
+* Avaliação por cidade quanto à regionalização no contexto da grade (ex. Norte/Sul), de modo a reduzir o risco de ambiguidade do nome de rua. 
 
 Algoritmo do nome de rua abreviado.
 
