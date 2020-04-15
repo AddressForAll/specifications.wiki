@@ -61,55 +61,67 @@ Por exeplo "Campinas Rua José Alvez, 123" na zona norte de Campinas  será  "BR
 A vantagem é que a demanda por centralização é menor, é restrita ao controle de colisões e ao controle do número de regiões.
 
 ```sql
-SELECT w, metaphone(w,4) mtph, count(*) n 
+create extension  unaccent;
+create extension  fuzzystrmatch;
+
+CREATE or replace FUNCTION cutvogals(name text) RETURNS text AS $f$
+WITH parts AS (
+  SELECT substr(x,1,1) fst, substr(x,2) rst
+  FROM (SELECT upper(unaccent(name))) t(x)
+ ) 
+  SELECT fst || regexp_replace(rst, '[AEIOU]', '','gm')
+  FROM parts
+$f$ language SQL IMMUTABLE;
+-- SELECT cutvogals('Thoomaas');
+
+SELECT w, cutvogals(w), metaphone(w,4) mtph, count(*) n 
 from (
   SELECT   regexp_split_to_table(name,'\s+') w 
   FROM (
     SELECT distinct lower(tags->'name') AS name 
     FROM planet_osm_roads where tags?'highway'
-	limit 10000
   ) t1
 ) t2
-GROUP BY 1,2
-ORDER BY 3 DESC, 1;
+GROUP BY 1,2,3
+ORDER BY 4 DESC, 1;
 ```
 
-w | metaphone |  n
---|------|------
-rua | R | 4246
-avenida                 | AFNT | 2940
- de                      | T    | 1391
- rodovia                 | RTF  |  648
- da                      | T    |  573
- josé                    | JS   |  544
- estrada                 | ESTR |  517
- joão                    | J    |  382
- do                      | T    |  367
- doutor                  | TTR  |  344
- antônio                 | ANTN |  329
- praça                   | PR   |  267
- silva                   | SLF  |  232
- dos                     | TS   |  221
- francisco               | FRNS |  215
- acesso                  | ASS  |  189
- viaduto                 | FTT  |  171
- ponte                   | PNT  |  170
- coronel                 | KRNL |  162
- manoel                  | MNL  |  156
- pedro                   | PTR  |  156
-oliveira                | OLFR |  136
-\- |  |  135
-joaquim                 | JKM  |  126
- santos                  | SNTS |  124
- pereira                 | PRR  |  123
- prefeito                | PRFT |  122
- alves                   | ALFS |  111
- carlos                  | KRLS |  111
- ferreira                | FRR  |  102
- souza                   | SS   |  102
- luiz                    | LS   |  101
- padre                   | PTR  |   99
- costa                   | KST  |   98
- professor               | PRFS |   98
- ribeiro                 | RBR  |   98
- rio                     | R    |   98
+w            |    cutvogals    | mtph |   n
+-------------|-----------------|------|-------
+rua                     | R               | R    | 14042
+ avenida                 | AVND            | AFNT |  9862
+ de                      | D               | T    |  4627
+ rodovia                 | RDV             | RTF  |  2088
+ josé                    | JS              | JS   |  1872
+ da                      | D               | T    |  1854
+ estrada                 | ESTRD           | ESTR |  1732
+ joão                    | J               | J    |  1239
+ do                      | D               | T    |  1224
+ doutor                  | DTR             | TTR  |  1214
+ antônio                 | ANTN            | ANTN |  1040
+ praça                   | PRC             | PR   |   918
+ silva                   | SLV             | SLF  |   737
+ francisco               | FRNCSC          | FRNS |   705
+ dos                     | DS              | TS   |   686
+ acesso                  | ACSS            | ASS  |   606
+ coronel                 | CRNL            | KRNL |   583
+ ponte                   | PNT             | PNT  |   579
+ viaduto                 | VDT             | FTT  |   539
+ manoel                  | MNL             | MNL  |   523
+ pedro                   | PDR             | PTR  |   516
+ oliveira                | OLVR            | OLFR |   505
+ pereira                 | PRR             | PRR  |   426
+ luiz                    | LZ              | LS   |   393
+ maria                   | MR              | MR   |   379
+ alves                   | ALVS            | ALFS |   376
+ carlos                  | CRLS            | KRLS |   369
+ santos                  | SNTS            | SNTS |   369
+ prefeito                | PRFT            | PRFT |   367
+ joaquim                 | JQM             | JKM  |   366
+ souza                   | SZ              | SS   |   362
+ padre                   | PDR             | PTR  |   356
+ ferreira                | FRRR            | FRR  |   353
+ rio                     | R               | R    |   346
+ costa                   | CST             | KST  |   331
+ professor               | PRFSSR          | PRFS |   330
+ rodrigues               | RDRGS           | RTRK |   310
