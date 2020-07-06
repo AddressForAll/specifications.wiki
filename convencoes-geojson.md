@@ -1,7 +1,8 @@
 Primeiro passo é conferir o que chegou:
 
 ```sql
-select fid, fname, jsonb_agg_keys(j) from jsonb_read_files('teste_%json') t;
+select fid, fname, jsonb_agg_keys(j)
+from jsonb_read_files('teste_%json') t;
 ```
  fid |          fname           |      jsonb_agg_keys
 -----|--------------------------|--------------------------
@@ -11,9 +12,11 @@ em seguida, se o PostGIS estiver com frescurar, restringir ingestão a GeoJSON p
 
 ```sql
  create table lixo_ruas as 
-   select   fid, crs, gname, fname, fmeta, (j2 - 'geometry') AS gmeta, ST_GeomFromGeoJSON(j2->'geometry') as geom 
+   select   fid, crs, gname, fname, fmeta, (j2 - 'geometry') AS gmeta, 
+            ST_GeomFromGeoJSON(j2->'geometry') as geom 
    FROM (
-     SELECT fid,  fname, fmeta, j->'crs' AS crs, j->>'name' AS gname,  jsonb_array_elements(j->'features') AS j2
+     SELECT fid,  fname, fmeta, j->'crs' AS crs, j->>'name' AS gname,
+            jsonb_array_elements(j->'features') AS j2
      FROM jsonb_read_files('teste_eixoviario.geojson') t1
   ) t2
  ;
