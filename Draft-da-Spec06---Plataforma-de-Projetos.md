@@ -1,0 +1,50 @@
+
+## A plataforma no Estatuto e no Regimento interno do Instituto
+
+Conforme a [cláusula 6.2](http://addressforall.org/_private/A4A-Estatuto2020-04-03.htm#term-PlataformaProjetos) do Estatuto do Instituto:
+
+> Projetos técnicos, com maior abertura para a colaboração da comunidade, serão organizados e mantidos na internet através da Plataforma de Projetos.
+> * A cada projeto serão destacados  um ou mais membros efetivos, que assumirão a gestão do projeto na Plataforma de Projetos.
+
+Além disso, na cláusula 8.1.4 é determinado que à Dir. Executiva cabe administrar o Instituto e:
+
+> Apoiar os gestores de projetos da Plataforma de Projetos, e zelar pelo bom uso dos recursos repassados aos mesmos, intervindo quando necessário.
+
+O Regimento Interno ainda não existe, de modo que o presente documento servirá também de subsídio para a construção do Regimento. 
+
+## Recursos e gestão da Plataforma
+
+O organograma do Instituto, ilustrado abaixo, prevê o uso de recursos humanos para
+* [Suporte técnico](https://github.com/AddressForAll/suporte): atendimentos e serviços de apoio técnico ao uso da infraestrutura do Instituto e seus projets.
+* Preparo de dados: 
+* Desenvolvimento de software: 
+ 
+![](https://github.com/AddressForAll/specifications/raw/master/docs/assets-spec02/image3.png)
+
+Os recursos humanos são utilizados em parte para manter o site e as ferramentas gerais de gestão dos associados e gestão e manutenção dos projetos, incluindo a a infraestrutura da própria Plataforma de Projetos. Conforme o Instituto amadurece e deixa de mandar o aperfeiçoamento de suas ferramentas, os recursos humanos podem também ser utilizados para ao desenvolvimento de novos projetos, ou seja, aplicados nos projetos que se encontram "plugados" na Plataforma.
+
+## Ciclo de maturidade dos projetos
+
+Alguns projetos, tais como o AddressForAll, podem ser mantidos indefinidamente no Instituto. Os demais são apoiados para que um dia seguiam sozinhos, de forma sustentável, sem dependência técnica ou jurídica do Instituto:
+
+1. **Idealização e planejamento**: ideias são constantemente debatidas, e podem em algum momento ser melhor estruturadas e formalizadas. Um requisito mínimo para esta etapa seria a documentação da ideia na forma de [*white paper*](https://en.wikipedia.org/wiki/White_paper) e um cronograma de longo prazo. Sob curadoria do Conselho Consultivo ou Conselho Fiscal, essa documentação formal pode ser registrada de forma análoga às [Specs](https://github.com/AddressForAll/specifications).
+
+2. **Incubação**: o processo de [incubação de projetos](https://en.wikipedia.org/wiki/Business_incubator) começa pela sua aprovação na Diretoria Executiva ou Assembleia Geral. O instituto fornece apenas infraestrutura, reutilizada da sua própria ou demais projetos. Investimentos específicos, em recursos humanos e financeiros, devem ser conseguidos já pelo projeto e com previsão de prestação de contas, plano de metas, etc.
+
+3. **Sustentabilidade**: o projeto demonstra capacidade de autonomia, captação  de recursos, estabilidade de software e de gestão dos recursos, etc.
+
+4. **Incorporação**: o projeto adquire personalidade jurídica própria, em geral na forma de [Condomínio Voluntário](https://wiki.openstreetmap.org/wiki/Brazil/Entidade/Condom%C3%ADnio_Volunt%C3%A1rio_no_C%C3%B3digo_Civil), mas sendo permitidos também Fundação, Associação, Cooperativa ou Sociedade Anônima. Neste processo há também o comprometimento de membros do projeto e/ou membros externos convidados, a doarem patrimônios tais como nomes de domínio, ou suprimentos tais como horas de processamento (_hosting_), etc.
+
+5. **Vida independente**: mesmo tendo o Instituto como co-proprietário, o antigo projeto se tornou uma entidade independente, não existem mais vínculos ou compromissos entre o Instituto e a nova entidade, exceto por eventuais compromissos definidos em contrato entre as partes.
+
+Muitos projetos "morrem" ou simplesmente não tinham em seu planejamento uma vida duradoura. Em meio a adversidades ou falhas de planejamento os projetos podem eventualmente ser *congelados*. Dos poucos que sobrevivem, a meta sempre é o ciclo de vida completo.
+
+## Projetos vigentes
+
+Em junho de 2020 o Instituto AddressForAll apresentava os seguintes projetos em sua Plataforma de Projetos:
+
+* **Projeto AddressForAll**: ativo.
+
+* **Projeto "SEM NOME"** para a [preservação digital](https://en.wikipedia.org/wiki/Digital_preservation) da [IDE](https://en.wikipedia.org/wiki/Spatial_data_infrastructure) dos municípios do Brasil. O Projeto AddressForAll e o OpenStreetMap (entidade externa) são seus principais usuários e apoiadores.
+
+* **Projeto OSM Codes**: congelado.
