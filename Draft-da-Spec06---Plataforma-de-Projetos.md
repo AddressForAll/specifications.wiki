@@ -43,8 +43,8 @@ Muitos projetos "morrem" ou simplesmente não tinham em seu planejamento uma vid
 
 Em junho de 2020 o Instituto AddressForAll apresentava os seguintes projetos em sua Plataforma de Projetos:
 
-* **Projeto AddressForAll**: ativo.
+* **Projeto AddressForAll**: ativo. Principal projeto da Plataforma.
 
-* **Projeto "SEM NOME"** para a [preservação digital](https://en.wikipedia.org/wiki/Digital_preservation) da [IDE](https://en.wikipedia.org/wiki/Spatial_data_infrastructure) dos municípios do Brasil. O Projeto AddressForAll e o OpenStreetMap (entidade externa) são seus principais usuários e apoiadores.
+* **Projeto "SEM NOME"** para a [preservação digital](https://en.wikipedia.org/wiki/Digital_preservation) da [IDE](https://en.wikipedia.org/wiki/Spatial_data_infrastructure) dos municípios do Brasil: ativo. O Projeto AddressForAll e o OpenStreetMap (entidade externa) são seus principais usuários e apoiadores.
 
 * **Projeto OSM Codes**: congelado.
