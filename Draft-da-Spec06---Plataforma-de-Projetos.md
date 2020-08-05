@@ -43,8 +43,21 @@ Muitos projetos "morrem" ou simplesmente não tinham em seu planejamento uma vid
 
 Em junho de 2020 o Instituto AddressForAll apresentava os seguintes projetos em sua Plataforma de Projetos:
 
-* **Projeto AddressForAll**: ativo. Principal projeto da Plataforma.
+* **Projeto AddressForAll**: ativo. Principal projeto da Plataforma. Sub-projetos técnicos: 
+  - [WS](https://github.com/AddressForAll/WS):  *Core infrastructure for AdressForAll Web Services*
+  - [sql-term](https://gitlab.com/addressforall/sql-term)
+  - [mini-world](https://github.com/AddressForAll/mini-world)
+  - [pgrest-lake](https://gitlab.com/addressforall/pgrest-lake)
 
 * **Projeto "SEM NOME"** para a [preservação digital](https://en.wikipedia.org/wiki/Digital_preservation) da [IDE](https://en.wikipedia.org/wiki/Spatial_data_infrastructure) dos municípios do Brasil: ativo. O Projeto AddressForAll e o OpenStreetMap (entidade externa) são seus principais usuários e apoiadores.
 
+   - [digital-preservartion-BR](https://github.com/AddressForAll/digital-preservartion-BR) (congelado e aguardando definição Amazon ou Alibaba)
+
 * **Projeto OSM Codes**: congelado.
+
+Além dos projetos *latu senso* foram incorporados à Plataforma, para fins de gestão e alocação de recursos, elementos da infraestrutura do Instituto:
+
+* [site](https://github.com/AddressForAll/site): portal contendo site institucional, site da Plataforma e APIs.
+* [Suporte](https://github.com/AddressForAll/suporte)
+* [Specifications](https://github.com/AddressForAll/specifications)
+* [Hidden-docs](https://gitlab.com/addressforall/hidden-docs): complemento "secreto" do specifications.  
