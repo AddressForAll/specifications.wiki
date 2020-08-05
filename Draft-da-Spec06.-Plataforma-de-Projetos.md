@@ -17,8 +17,8 @@ O Regimento Interno ainda não existe, de modo que o presente documento servirá
 
 O organograma do Instituto, ilustrado abaixo, prevê o uso de recursos humanos para
 * [Suporte técnico](https://github.com/AddressForAll/suporte): atendimentos e serviços de apoio técnico ao uso da infraestrutura do Instituto e seus projets.
-* Preparo de dados: 
-* Desenvolvimento de software: 
+* Preparo de dados: ver [workflow na Spec02](https://github.com/AddressForAll/specifications/blob/master/docs/spec02-workflow.md#spec021---workflow-geral)
+* Desenvolvimento de software: além de desenvolver podem apoiar a revisão de processos (Spec02) para sua posterior   automação. 
  
 ![](https://github.com/AddressForAll/specifications/raw/master/docs/assets-spec02/image3.png)
 
