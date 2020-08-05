@@ -45,7 +45,7 @@ Muitos projetos "morrem" ou simplesmente não tinham em seu planejamento uma vid
 Em junho de 2020 o Instituto AddressForAll apresentava os seguintes projetos em sua Plataforma de Projetos:
 
 * **Projeto AddressForAll**: ativo. Principal projeto da Plataforma. Sub-projetos técnicos: 
-  - https://github.com/AddressForAll/AddressForAll
+  - [AddressForAll](https://github.com/AddressForAll/AddressForAll): repositório de referência, apenas para postar *issues* gerais.
   - [WS](https://github.com/AddressForAll/WS):  *Core infrastructure for AdressForAll Web Services*
   - [sql-term](https://gitlab.com/addressforall/sql-term)
   - [mini-world](https://github.com/AddressForAll/mini-world)
@@ -67,6 +67,10 @@ Além dos projetos *latu senso* foram incorporados à Plataforma, para fins de g
 ------
 
 ## TUTORIAIS DA PLATAFORMA
+
+Cada projeto da Plataforma, acima listado, pode ter um ou mais repositórios git vinculados, de modo que o melhor local para as *issues* é nos respectivos repositórios. Para o caso de não haver ainda git ou simplesmente não fazer sentido o uso de um git para uma *issue* de tarefa geral do instituto, pode-se postar a *issue* [em meio às *issues do git AddressForAll*](https://github.com/AddressForAll/AddressForAll/issues) (no futuro isso será revisto).
+
+Quanto ao **Kanban de tarefas** gerenciadas pela Diretoria Executiva do Instituto, está centralizado na interface *"Github projects"* da raíz dos repositórios git da AddressForAll no Github, [orgs/AddressForAll/projects](https://github.com/orgs/AddressForAll/projects).  
 
 ### Como usar as issues e o kanban de alocação de tarefas
 
