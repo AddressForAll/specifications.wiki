@@ -45,6 +45,7 @@ Muitos projetos "morrem" ou simplesmente não tinham em seu planejamento uma vid
 Em junho de 2020 o Instituto AddressForAll apresentava os seguintes projetos em sua Plataforma de Projetos:
 
 * **Projeto AddressForAll**: ativo. Principal projeto da Plataforma. Sub-projetos técnicos: 
+  - https://github.com/AddressForAll/AddressForAll
   - [WS](https://github.com/AddressForAll/WS):  *Core infrastructure for AdressForAll Web Services*
   - [sql-term](https://gitlab.com/addressforall/sql-term)
   - [mini-world](https://github.com/AddressForAll/mini-world)
