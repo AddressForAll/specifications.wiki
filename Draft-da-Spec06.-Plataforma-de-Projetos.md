@@ -1,3 +1,4 @@
+Draft em avaliação para [incluir como documento oficial](https://github.com/AddressForAll/specifications/tree/master/docs).
 
 ## A plataforma no Estatuto e no Regimento interno do Instituto
 
