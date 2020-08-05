@@ -22,11 +22,11 @@ O organograma do Instituto, ilustrado abaixo, prevê o uso de recursos humanos p
  
 ![](https://github.com/AddressForAll/specifications/raw/master/docs/assets-spec02/image3.png)
 
-Os recursos humanos são utilizados em parte para manter o site e as ferramentas gerais de gestão dos associados e gestão e manutenção dos projetos, incluindo a a infraestrutura da própria Plataforma de Projetos. Conforme o Instituto amadurece e deixa de mandar o aperfeiçoamento de suas ferramentas, os recursos humanos podem também ser utilizados para ao desenvolvimento de novos projetos, ou seja, aplicados nos projetos que se encontram "plugados" na Plataforma.
+Os recursos humanos são utilizados,  em boa parte, para manter o site e as ferramentas gerais de gestão dos associados e gestão e manutenção dos projetos, incluindo a a infraestrutura da própria Plataforma de Projetos. Conforme o Instituto amadurece e deixa de demandar o aperfeiçoamento de suas ferramentas, os recursos humanos podem também ser utilizados para ao desenvolvimento de novos projetos, ou seja, podem ser aplicados nos projetos que se encontram "plugados" na Plataforma.
 
 ## Ciclo de maturidade dos projetos
 
-Alguns projetos, tais como o AddressForAll, podem ser mantidos indefinidamente no Instituto. Os demais são apoiados para que um dia seguiam sozinhos, de forma sustentável, sem dependência técnica ou jurídica do Instituto:
+Alguns projetos, tais como o Projeto AddressForAll, podem ser mantidos indefinidamente no Instituto. Os demais são apoiados para que um dia sigam sozinhos, de forma sustentável, sem dependência técnica ou jurídica do Instituto:
 
 1. **Idealização e planejamento**: ideias são constantemente debatidas, e podem em algum momento ser melhor estruturadas e formalizadas. Um requisito mínimo para esta etapa seria a documentação da ideia na forma de [*white paper*](https://en.wikipedia.org/wiki/White_paper) e um cronograma de longo prazo. Sob curadoria do Conselho Consultivo ou Conselho Fiscal, essa documentação formal pode ser registrada de forma análoga às [Specs](https://github.com/AddressForAll/specifications).
 
